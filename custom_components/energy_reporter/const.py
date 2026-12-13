@@ -5,6 +5,8 @@ DOMAIN = "energy_reporter"
 # Config entry keys
 CONF_SENSORS       = "sensors"         # list of entity_ids
 CONF_RATE          = "rate_eur_kwh"    # float, €/kWh
+CONF_PRICE_ENTITY  = "price_entity"    # optional sensor (€/kWh) whose hourly
+                                       # mean prices each hour; CONF_RATE fills gaps
 CONF_REPORT_NAME   = "report_name"     # friendly name shown in PDF header
 CONF_EMAIL         = "email"           # recipient email address (optional)
 CONF_NOTIFY_SERVICE = "notify_service" # notify entity, e.g. "notify.smtp_you_example_com"

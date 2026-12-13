@@ -5,11 +5,16 @@
         "title": "Set up Energy Reporter",
         "description": "Configure your energy meter sensors and electricity tariff.",
         "data": {
-          "report_name":  "Report name",
-          "sensors":      "Energy sensors (kWh)",
+          "report_name": "Report name",
+          "sensors": "Energy sensors (kWh)",
           "rate_eur_kwh": "Electricity rate (€/kWh)",
-          "email":        "Email address (only for a legacy notify action)",
+          "price_entity": "Hourly price sensor (optional)",
+          "email": "Email address (only for a legacy notify action)",
           "notify_service": "Notify entity (e.g. notify.smtp_you_example_com)"
+        },
+        "data_description": {
+          "rate_eur_kwh": "Used for every kWh when no price sensor is set, and for hours the price sensor has no data.",
+          "price_entity": "A €/kWh sensor with long-term statistics, such as an ENTSO-e price. Each hour is costed at that hour's average price."
         }
       }
     },
@@ -25,11 +30,16 @@
       "init": {
         "title": "Update Energy Reporter",
         "data": {
-          "report_name":  "Report name",
-          "sensors":      "Energy sensors (kWh)",
+          "report_name": "Report name",
+          "sensors": "Energy sensors (kWh)",
           "rate_eur_kwh": "Electricity rate (€/kWh)",
-          "email":        "Email address (only for a legacy notify action)",
+          "price_entity": "Hourly price sensor (optional)",
+          "email": "Email address (only for a legacy notify action)",
           "notify_service": "Notify entity (e.g. notify.smtp_you_example_com)"
+        },
+        "data_description": {
+          "rate_eur_kwh": "Used for every kWh when no price sensor is set, and for hours the price sensor has no data.",
+          "price_entity": "A €/kWh sensor with long-term statistics, such as an ENTSO-e price. Each hour is costed at that hour's average price."
         }
       }
     },

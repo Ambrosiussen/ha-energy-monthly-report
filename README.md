@@ -14,7 +14,7 @@ A Home Assistant custom integration that automatically generates professional mo
 - **Manual generation** — trigger a report any time via a service call
 - **Current month support** — generate a partial report for the month in progress
 - **Per-sensor daily breakdown** — tracks each energy meter with daily kWh consumption and cost
-- **Configurable electricity tariff** — set your rate in €/kWh
+- **Fixed or hourly tariff** — a fixed rate in €/kWh, or a dynamic price sensor that prices every hour separately
 - **Email delivery** — optionally send the PDF report as an attachment via an SMTP notify entity
 - **Sensor entity** — exposes report metadata (total kWh, cost, month, download URL) for use in automations
 - **Persistent notifications** — get a summary with a clickable download link in HA
@@ -54,7 +54,8 @@ A Home Assistant custom integration that automatically generates professional mo
 |---|---|
 | **Report name** | Label shown in the PDF header (e.g. "Office Energy") |
 | **Energy sensors** | One or more energy sensors to include in the report |
-| **Electricity rate** | Your tariff in €/kWh (default: 0.301648) |
+| **Electricity rate** | Your tariff in €/kWh (default: 0.301648). With a price sensor, only used for hours that have no price |
+| **Hourly price sensor** *(optional)* | A €/kWh sensor with long-term statistics, such as an ENTSO-e or Nord Pool price. Every hour is costed at that hour's average price |
 | **Notify entity** *(optional)* | Notify entity to send the report to (e.g. `notify.smtp_you_example_com`) |
 | **Email** *(optional)* | Recipient address; only needed with a legacy notify action (e.g. `notify.smtp`) |
 
@@ -81,6 +82,18 @@ data: {}
 action: energy_reporter.generate_report_current_month
 data: {}
 ```
+
+### How costs are calculated
+
+Each meter's consumption is read per hour from Home Assistant's long-term statistics, for the calendar month in Home Assistant's time zone.
+
+- **Fixed rate:** every kWh costs the configured rate.
+- **Hourly price sensor:** each hour's kWh is multiplied by the sensor's average for that hour (its hourly `mean` statistic), so you pay what the hour cost on a dynamic contract. The PDF adds a €/kWh column with each day's average price paid, and the summary shows the weighted average.
+- An hour with consumption but no recorded price (the price sensor was unavailable) gets the month's average price for that hour of the day, or the fixed rate if the month has none. The PDF says how many hours were filled this way.
+
+The price sensor applies to whichever month you generate. If you switch from a fixed to a dynamic contract, set the sensor from the first dynamic month on, and clear it again before regenerating an older, fixed-price month.
+
+Since 1.5.0 the month runs from local midnight to local midnight and includes its first hour. Earlier versions used UTC month boundaries and skipped the first hour, so their kWh totals can differ slightly.
 
 ### Accessing Reports
 
@@ -115,6 +128,10 @@ Use these in automations, dashboards, or template sensors.
 - Verify your sensor has `state_class: total_increasing` (check in Developer Tools → States)
 - Check that the sensor appears in **Developer Tools → Statistics**
 - The sensor must have been recording for at least a few hours to have statistics data
+
+**Dynamic costs look like the fixed rate:**
+- Check that the price sensor appears in **Developer Tools → Statistics** with a mean (it needs `state_class: measurement`)
+- The log line `[energy_reporter] Report saved` gives the average price and the number of hours without a price
 
 **No email received:**
 - Ensure **Notify entity** is set in the integration options (plus **Email** for a legacy notify action)

@@ -141,7 +141,7 @@ async def _run_report(
         hass,
         f"Report for **{result['month']}** is ready.\n\n"
         f"- Total: **{result['total_kwh']:.2f} kWh**\n"
-        f"- Cost: **€ {result['total_cost']:.2f}**\n\n"
+        f"- Cost: **€ {result['total_cost']:.2f}** ({_price_note(result)})\n\n"
         f"[Download Report]({full_url})",
     )
 
@@ -153,6 +153,14 @@ async def _run_report(
         await _send_email(hass, notify_service, email, result)
 
 
+def _price_note(result: dict) -> str:
+    """How the cost was priced, for the notification and the email."""
+    pricing = result["pricing"]
+    if pricing["mode"] == "dynamic":
+        return f"hourly prices, average € {pricing['avg_price']:.4f}/kWh"
+    return f"€ {pricing['rate']}/kWh fixed"
+
+
 async def _send_email(
     hass: HomeAssistant, notify_service: str, email: str, result: dict
 ) -> None:
@@ -161,7 +169,7 @@ async def _send_email(
     message = (
         f"Energy report for {result['month']} is ready.\n\n"
         f"Total: {result['total_kwh']:.2f} kWh\n"
-        f"Cost: € {result['total_cost']:.2f}"
+        f"Cost: € {result['total_cost']:.2f} ({_price_note(result)})"
     )
     entity = er.async_get(hass).async_get(notify_service)
     try:

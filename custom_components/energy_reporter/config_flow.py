@@ -15,6 +15,7 @@ from .const import (
     DOMAIN,
     CONF_EMAIL,
     CONF_NOTIFY_SERVICE,
+    CONF_PRICE_ENTITY,
     CONF_RATE,
     CONF_REPORT_NAME,
     CONF_SENSORS,
@@ -27,6 +28,10 @@ ENTITY_SELECTOR = EntitySelector(
         "filter": {"domain": "sensor", "device_class": "energy"},
     }
 )
+
+# A price per kWh with long-term statistics (state_class measurement), such
+# as an ENTSO-e or Nord Pool price sensor.
+PRICE_SELECTOR = EntitySelector({"filter": {"domain": "sensor"}})
 
 RATE_SELECTOR = NumberSelector(
     {
@@ -67,6 +72,7 @@ class EnergyReporterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_REPORT_NAME, default="Home Energy"): TextSelector(),
                 vol.Required(CONF_SENSORS): ENTITY_SELECTOR,
                 vol.Required(CONF_RATE, default=DEFAULT_RATE): RATE_SELECTOR,
+                vol.Optional(CONF_PRICE_ENTITY): PRICE_SELECTOR,
                 vol.Optional(CONF_EMAIL, default=""): TextSelector(),
                 vol.Optional(CONF_NOTIFY_SERVICE, default=""): TextSelector(),
             }
@@ -113,6 +119,12 @@ class EnergyReporterOptionsFlow(config_entries.OptionsFlow):
                 vol.Required(
                     CONF_RATE, default=current.get(CONF_RATE, DEFAULT_RATE)
                 ): RATE_SELECTOR,
+                # suggested_value rather than default, so the field can be
+                # cleared to go back to the fixed rate.
+                vol.Optional(
+                    CONF_PRICE_ENTITY,
+                    description={"suggested_value": current.get(CONF_PRICE_ENTITY)},
+                ): PRICE_SELECTOR,
                 vol.Optional(
                     CONF_EMAIL, default=current.get(CONF_EMAIL, "")
                 ): TextSelector(),
